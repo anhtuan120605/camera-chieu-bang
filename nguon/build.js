@@ -210,6 +210,7 @@ const head = `<!doctype html>
     <button class="ghost" id="lockBtn">🔒 Khoá vùng</button>
     <label for="detSel">Độ nét nhận marker</label>
     <select id="detSel"><option value="1280">Cao</option><option value="960">Vừa</option><option value="640">Thấp</option></select>
+    <div class="switch"><span>Lấp đầy màn hình <small style="opacity:.6">(bỏ viền đen, cắt bớt mép)</small></span><input class="tgl" type="checkbox" id="fillChk"></div>
     <div class="switch"><span>Hiện chấm trạng thái</span><input class="tgl" type="checkbox" id="dotChk"></div>
     <div class="switch"><span>Hiện thông báo nhỏ</span><input class="tgl" type="checkbox" id="toastChk"></div>
   </div>

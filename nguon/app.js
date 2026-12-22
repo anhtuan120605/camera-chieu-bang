@@ -22,6 +22,7 @@
     detW: 960,            // bề rộng canvas thu nhỏ để nhận marker
     showDot: true,        // chấm trạng thái góc màn hình
     toast: true,          // thông báo nhỏ
+    fill: false,          // lấp đầy màn hình (cover, cắt viền đen) thay vì contain
     res: '1920x1080',
     camId: ''
   };
@@ -80,7 +81,7 @@
   const devSel = $('devSel'), resSel = $('resSel'), startBtn = $('startBtn');
   const aspInput = $('aspInput'), aspChips = $('aspChips');
   const smoothInput = $('smoothInput'), smoothVal = $('smoothVal'), detSel = $('detSel');
-  const dotChk = $('dotChk'), toastChk = $('toastChk');
+  const dotChk = $('dotChk'), toastChk = $('toastChk'), fillChk = $('fillChk');
   const lockBtn = $('lockBtn'), calibBtn = $('calibBtn'), autocalBtn = $('autocalBtn');
   const editBtn = $('editBtn'), zoneSel = $('zoneSel'), saveZoneBtn = $('saveZoneBtn');
   const clearZoneBtn = $('clearZoneBtn'), clearCalBtn = $('clearCalBtn');
@@ -90,7 +91,7 @@
 
   resSel.value = S.res; aspInput.value = S.boardAspect;
   smoothInput.value = Math.round(S.smooth * 100); detSel.value = String(S.detW);
-  dotChk.checked = S.showDot; toastChk.checked = S.toast;
+  dotChk.checked = S.showDot; toastChk.checked = S.toast; fillChk.checked = S.fill;
   function refreshModeCards() { modeCards.forEach(c => c.classList.toggle('on', c.dataset.mode === S.mode)); }
   function refreshAspChips() { Array.from(aspChips.children).forEach(c => c.classList.toggle('on', Math.abs(+c.dataset.asp - S.boardAspect) < 0.02)); }
   function refreshSmooth() { smoothVal.textContent = Math.round(S.smooth * 100) + '%'; }
@@ -231,7 +232,11 @@
       const a = regAspect(d.reg, d.aspect);
       const screen = cw / ch;
       let sx, sy;
-      if (a > screen) { sx = 1; sy = screen / a; } else { sy = 1; sx = a / screen; }
+      if (S.fill) { // cover: lấp đầy màn hình, cắt bớt mép
+        if (a > screen) { sy = 1; sx = a / screen; } else { sx = 1; sy = screen / a; }
+      } else {      // contain: thấy trọn bảng, có viền đen
+        if (a > screen) { sx = 1; sy = screen / a; } else { sy = 1; sx = a / screen; }
+      }
       gl.uniform2f(uScale, sx, sy);
       gl.uniformMatrix3fv(uH, false, new Float32Array(M.toGL(d.H)));
       gl.uniform4f(uReg, d.reg[0], d.reg[1], d.reg[2] - d.reg[0], d.reg[3] - d.reg[1]);
@@ -621,6 +626,7 @@
   detSel.addEventListener('change', () => { S.detW = parseInt(detSel.value, 10); save(); });
   dotChk.addEventListener('change', () => { S.showDot = dotChk.checked; save(); });
   toastChk.addEventListener('change', () => { S.toast = toastChk.checked; save(); });
+  fillChk.addEventListener('change', () => { S.fill = fillChk.checked; save(); toast(S.fill ? 'Lấp đầy màn hình' : 'Thấy trọn bảng (có viền)'); if (running) draw(); });
   function refreshLock() { lockBtn.textContent = (locked ? '🔓 Mở khoá vùng' : '🔒 Khoá vùng'); }
   lockBtn.addEventListener('click', () => { locked = !locked; refreshLock(); toast(locked ? 'Đã khoá vùng' : 'Mở khoá'); });
   calibBtn.addEventListener('click', () => setUI('calib'));
