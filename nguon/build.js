@@ -16,6 +16,7 @@ const head = `<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="manifest.json">
 <title>Camera chiếu bảng</title>
 <style>
   :root{
@@ -227,6 +228,14 @@ const head = `<!doctype html>
 `;
 
 const tail = `
+<script>
+  // Đăng ký Service Worker để chạy offline (chỉ chạy trên http/https, bỏ qua khi mở file trực tiếp).
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</scr` + `ipt>
 </body>
 </html>
 `;
