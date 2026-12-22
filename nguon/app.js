@@ -137,6 +137,7 @@
     await listDevices();
     save();
     running = true; hidePanel();
+    toast('Nút ⚙️ sẽ tự ẩn · chạm màn hình để hiện lại');
     requestWake();
     const gen = ++loopGen; loop(gen);
   }
@@ -527,7 +528,17 @@
 
   // ===== Mở / đóng bảng điều khiển =====
   function openPanel() { setUI('run'); panel.classList.remove('hidden'); scrim.classList.add('show'); fab.classList.add('hide'); updateInfo(); refreshModeCards(); refreshAspChips(); }
-  function hidePanel() { panel.classList.add('hidden'); scrim.classList.remove('show'); if (running) fab.classList.remove('hide'); }
+  function hidePanel() { panel.classList.add('hidden'); scrim.classList.remove('show'); pokeFab(); }
+  // Nút ⚙️ tự ẩn khi đang chiếu để không che hình; chạm màn hình thì hiện lại vài giây.
+  let fabTimer = null;
+  function pokeFab() {
+    if (!running || ui !== 'run') return;
+    fab.classList.remove('hide');
+    clearTimeout(fabTimer);
+    fabTimer = setTimeout(() => {
+      if (running && ui === 'run' && panel.classList.contains('hidden')) fab.classList.add('hide');
+    }, 3500);
+  }
 
   // ===== UI states =====
   let calPts = [], editRect = null;
@@ -546,6 +557,7 @@
     if (u === 'calib') calPts = (S.corners ? S.corners.map(p => p.slice()) : []);
     if (u === 'autocal') { acStable = 0; acCorners = null; acLast = null; }
     if (u === 'edit') editRect = (S.manualRect || [0.2, 0.2, 0.8, 0.8]).slice();
+    if (!active && running) pokeFab();
   }
 
   // ===== Cảm ứng =====
@@ -561,6 +573,7 @@
       return;
     }
     twoFinger = false;
+    if (ui === 'run') pokeFab();   // chạm để hiện lại nút ⚙️
     const [x, y] = evPos(e);
     clearTimeout(pressTimer);
     pressTimer = setTimeout(() => { openPanel(); }, 900);
