@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<title>Hướng dẫn · Camera chiếu bảng</title>
+<style>
+  :root{
+    --bg:#0b0c10; --card:#15171e; --line:rgba(255,255,255,.09); --tx:#eef1f6; --mut:#9aa3b4;
+    --acc:#5b8cff; --acc2:#3b6ef5; --ok:#34d399; --warn:#fbbf24;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:var(--bg); color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6; font-size:16px; }
+  body{ padding:0 0 60px; }
+  .wrap{ max-width:720px; margin:0 auto; padding:0 18px; }
+
+  header{ background:linear-gradient(160deg,#1a2550,#0b0c10 70%); padding:38px 0 26px; border-bottom:1px solid var(--line); }
+  header .wrap{ display:flex; flex-direction:column; gap:6px; }
+  h1{ font-size:27px; margin:0; letter-spacing:.2px; }
+  .sub{ color:var(--mut); font-size:15px; }
+  .cta{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .btn{ display:inline-flex; align-items:center; gap:7px; padding:11px 16px; border-radius:12px;
+    font-weight:600; font-size:15px; text-decoration:none; border:1px solid var(--line); color:var(--tx); background:rgba(255,255,255,.05); }
+  .btn.primary{ background:linear-gradient(135deg,var(--acc),var(--acc2)); border:none; color:#fff;
+    box-shadow:0 6px 18px rgba(59,110,245,.35); }
+
+  nav.toc{ margin:22px 0 4px; display:flex; flex-wrap:wrap; gap:8px; }
+  nav.toc a{ font-size:13.5px; color:var(--acc); text-decoration:none; padding:6px 12px; border:1px solid var(--line);
+    border-radius:20px; background:rgba(91,140,255,.08); }
+
+  section{ margin-top:26px; }
+  h2{ font-size:20px; margin:0 0 6px; display:flex; align-items:center; gap:9px; scroll-margin-top:16px; }
+  h2 .n{ display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%;
+    background:var(--acc); color:#fff; font-size:14px; font-weight:700; flex:none; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-top:12px; }
+  ol,ul{ margin:8px 0; padding-left:22px; } li{ margin:5px 0; }
+  .tag{ display:inline-block; font-weight:700; }
+
+  .note{ border-left:4px solid var(--warn); background:rgba(251,191,36,.08); padding:12px 14px; border-radius:10px; margin:12px 0; font-size:15px; }
+  .tip{ border-left:4px solid var(--ok); background:rgba(52,211,153,.08); padding:12px 14px; border-radius:10px; margin:12px 0; font-size:15px; }
+
+  table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:15px; }
+  td{ padding:9px 10px; border-top:1px solid var(--line); vertical-align:top; }
+  tr:first-child td{ border-top:none; }
+  td:first-child{ white-space:nowrap; font-weight:600; color:#cdd6e6; width:42%; }
+
+  .modes{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+  .mode{ display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .mode .ic{ font-size:26px; flex:none; }
+  .mode b{ font-size:16px; } .mode p{ margin:3px 0 0; color:var(--mut); font-size:14.5px; }
+
+  .step{ counter-reset:none; }
+  kbd{ background:#20232d; border:1px solid var(--line); border-bottom-width:2px; border-radius:7px; padding:2px 8px; font-size:13px; font-family:inherit; }
+  footer{ margin-top:40px; color:var(--mut); font-size:13.5px; text-align:center; }
+  a{ color:var(--acc); }
+  .emoji{ font-size:18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>📽️ Camera chiếu bảng</h1>
+    <div class="sub">Hướng dẫn sử dụng · quay bảng, nắn thẳng góc nhìn, chiếu lên TV qua AirPlay</div>
+    <div class="cta">
+      <a class="btn primary" href="index.html">▶ Mở ứng dụng</a>
+      <a class="btn" href="index.html?print=1">🖨️ Trang in marker</a>
+      <a class="btn" href="marker-in.pdf">📄 Tải PDF marker</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc">
+    <a href="#s1">1· Bắt đầu</a>
+    <a href="#s2">2· Mở bảng & khoá</a>
+    <a href="#s3">3· Căn khung bảng</a>
+    <a href="#s4">4· Các chế độ</a>
+    <a href="#s5">5· In marker</a>
+    <a href="#s6">6· Tuỳ chọn</a>
+    <a href="#s7">7· Quy trình & sự cố</a>
+  </nav>
+
+  <section id="s1">
+    <h2><span class="n">1</span> Chuẩn bị &amp; bắt đầu</h2>
+    <div class="card step">
+      <ol>
+        <li><b>Mở trang qua HTTPS.</b> Safari chỉ cho dùng camera khi là HTTPS hoặc localhost — mở bằng file thường sẽ báo lỗi camera.</li>
+        <li>Chọn <b>Camera</b> (để “Camera sau” là được) và <b>Độ phân giải</b> (nên <b>Full HD</b>; 4K nét hơn nhưng nặng máy).</li>
+        <li>Bấm <kbd>▶ Bắt đầu</kbd> → cho phép camera. Bảng điều khiển tự ẩn.</li>
+        <li><b>Xoay ngang máy, khoá xoay màn hình</b>, rồi bật <b>AirPlay</b> lên TV.</li>
+      </ol>
+      <div class="tip"><span class="emoji">💡</span> Gắn điện thoại lên chân/kẹp cố định, camera sau hướng về bảng. App tự giữ màn hình luôn sáng.</div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="n">2</span> Mở lại bảng điều khiển &amp; khoá vùng</h2>
+    <div class="card">
+      <table>
+        <tr><td>Nút nổi ⚙️ (dưới-phải)</td><td>Mở bảng điều khiển</td></tr>
+        <tr><td>Nhấn giữ ~1 giây</td><td>Cũng mở bảng điều khiển</td></tr>
+        <tr><td>Chạm <b>2 ngón</b></td><td>Khoá / mở khoá vùng đang chiếu</td></tr>
+        <tr><td>Nút ✕ hoặc chạm nền mờ</td><td>Đóng bảng</td></tr>
+      </table>
+      <p style="margin:12px 0 0;color:var(--mut)">Nhãn trạng thái góc trái-trên cho biết chế độ hiện tại, và chuyển <b style="color:var(--warn)">vàng</b> khi đã khoá.</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="n">3</span> Căn khung bảng <span style="font-size:14px;color:var(--mut)">(quan trọng nhất)</span></h2>
+    <div class="card">
+      <p>Giúp app <b>nắn thẳng</b> hình bảng bị nghiêng/méo. Có 2 cách:</p>
+      <p><b>Cách A — Căn thủ công</b> (không cần in gì):</p>
+      <ol>
+        <li>Mở bảng → <kbd>✥ Căn thủ công</kbd>.</li>
+        <li>Chạm lần lượt 4 góc bảng: ① trái-trên → ② phải-trên → ③ phải-dưới → ④ trái-dưới.</li>
+        <li>Chỉnh lại bằng cách <b>kéo</b> tay cầm tròn đánh số (đặt ngón cạnh điểm, đừng che).</li>
+        <li>Bấm <kbd>Xong</kbd>.</li>
+      </ol>
+      <p><b>Cách B — Tự căn bằng marker</b> (chính xác, tự động):</p>
+      <ol>
+        <li>In &amp; dán <b>marker 10, 11, 12, 13</b> vào 4 góc bảng (mục 5).</li>
+        <li>Mở bảng → <kbd>✨ Tự căn</kbd> → giữ yên máy đến khi báo đủ <b>…/3</b>.</li>
+      </ol>
+      <p>Sau khi căn, đặt <b>Tỉ lệ bảng (rộng/cao)</b> bằng chip nhanh <b>4:3 · 3:2 · 16:9 · 2:1</b> hoặc gõ số.</p>
+      <div class="note"><span class="emoji">↺</span> <b>Xoá căn</b> để về nguyên khung camera. Nếu xoay máy / đổi độ phân giải làm lệch &gt;3%, app tự bỏ căn để tránh méo.</div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="n">4</span> Bốn chế độ hiển thị</h2>
+    <div class="modes">
+      <div class="mode"><div class="ic">🖥️</div><div><b>Toàn bảng</b><p>Chiếu cả bảng đã nắn thẳng. Đơn giản, ổn định nhất.</p></div></div>
+      <div class="mode"><div class="ic">✂️</div><div><b>Vùng tự chọn</b><p>Mở bảng → <b>⬚ Chọn vùng</b> → kéo một khung → <b>Xong</b>. Phần ngoài khung bị làm tối cho dễ nhìn.</p></div></div>
+      <div class="mode"><div class="ic">🎯</div><div><b>Theo marker</b><p>App tự chiếu vùng giữa <b>marker ID 0</b> (trái-trên) và <b>ID 1</b> (phải-dưới). Di chuyển marker là vùng đổi theo; mất 1 marker thì giữ vùng cũ.</p></div></div>
+      <div class="mode"><div class="ic">✍️</div><div><b>Theo chữ viết</b><p>Khi bạn ngừng viết ~1,5 giây, app tự phóng vào chỗ có chữ mới. <i>Hạn chế:</i> người đứng yên che bảng có thể bị tính là thay đổi.</p></div></div>
+    </div>
+    <div class="tip"><span class="emoji">🔒</span> Ở chế độ marker/follow, muốn giữ nguyên vùng (đang giảng) thì <b>chạm 2 ngón để khoá</b>.</div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="n">5</span> In marker để dán lên bảng</h2>
+    <div class="card">
+      <p><b>In 1 lần, dán lên bảng là dùng mãi.</b> Hai cách lấy marker:</p>
+      <ul>
+        <li><a href="marker-in.pdf">📄 Tải file <b>marker-in.pdf</b></a> — in sẵn 6 marker khổ A4 (tile 12 cm).</li>
+        <li>Hoặc mở <a href="index.html?print=1">🖨️ trang in trong app</a> để tự chọn kích thước cm.</li>
+      </ul>
+      <p>Gồm:</p>
+      <table>
+        <tr><td>ID 0 &amp; ID 1</td><td>Cho <b>chế độ Theo marker</b> — dán 2 góc chéo (0: trên-trái, 1: dưới-phải)</td></tr>
+        <tr><td>ID 10·11·12·13</td><td>Cho <b>Tự căn góc</b> — dán 4 góc (trên-trái, trên-phải, dưới-phải, dưới-trái)</td></tr>
+      </table>
+      <div class="note"><b>Khi in:</b> chọn <b>100%</b> (tắt “vừa trang”), <b>giữ nguyên viền trắng</b> quanh marker. Bảng ~2 m, camera cách ~3 m → marker <b>10–12 cm</b> là hợp lý. Marker quá nhỏ + camera xa sẽ khó nhận.</div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <h2><span class="n">6</span> Vùng đã lưu &amp; tuỳ chọn khác</h2>
+    <div class="card">
+      <table>
+        <tr><td>＋ Lưu vùng hiện tại</td><td>Lưu khung đang chiếu để chọn lại nhanh ở menu “Vùng đã lưu”. “Xoá hết” để dọn.</td></tr>
+        <tr><td>Độ mượt khi đổi vùng</td><td>Nhỏ: chuyển êm/chậm · Lớn: nhảy nhanh.</td></tr>
+        <tr><td>Độ nét nhận marker</td><td>Cao: nhận tốt hơn, nặng hơn · Thấp: nhẹ máy.</td></tr>
+        <tr><td>Chấm trạng thái / thông báo</td><td>Tắt nếu muốn màn hình thật sạch khi chiếu.</td></tr>
+      </table>
+      <p style="margin:12px 0 0;color:var(--mut)">Mọi cài đặt được <b>tự lưu</b> trên máy, lần sau mở lại vẫn còn.</p>
+    </div>
+  </section>
+
+  <section id="s7">
+    <h2><span class="n">7</span> Quy trình gợi ý &amp; xử lý sự cố</h2>
+    <div class="card">
+      <p><b>Một buổi dạy điển hình:</b></p>
+      <ol>
+        <li>Kẹp máy cố định hướng về bảng → <kbd>▶ Bắt đầu</kbd> → AirPlay lên TV.</li>
+        <li><b>Căn góc</b> (thủ công hoặc tự căn) → đặt tỉ lệ bảng → <b>Xong</b>.</li>
+        <li>Chọn chế độ: dạy chung → <b>🖥️ Toàn bảng</b>; phóng theo chỗ viết → <b>✍️ Theo chữ viết</b>.</li>
+        <li>Cần tập trung một chỗ cố định → <b>⬚ Chọn vùng</b> rồi <b>🔒 chạm 2 ngón khoá</b>.</li>
+      </ol>
+      <p><b>Xử lý nhanh:</b></p>
+      <table>
+        <tr><td>Hình méo / nghiêng</td><td>Căn lại 4 góc cho khớp mép bảng.</td></tr>
+        <tr><td>Không nhận marker</td><td>In to hơn, lại gần hơn, để ánh sáng đều, tránh loá.</td></tr>
+        <tr><td>Camera lấy nét tới lui</td><td>Hạn chế của Safari (không điều khiển được) — để máy đứng yên.</td></tr>
+        <tr><td>Follow bám cả người</td><td>Chạm 2 ngón khoá khi đứng trước bảng, hoặc dùng chế độ khác.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>Camera chiếu bảng · hướng dẫn tiếng Việt · chúc bạn dạy vui 🎒</footer>
+</div>
+</body>
+</html>

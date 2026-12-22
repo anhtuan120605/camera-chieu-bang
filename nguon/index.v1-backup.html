@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Camera chiếu bảng - bản 1</title>
+<style>
+  html, body {
+    margin: 0; height: 100%; background: #000; overflow: hidden;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    font-family: -apple-system, system-ui, "Segoe UI", sans-serif; color: #fff;
+  }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+  /* video ẩn: chỉ dùng làm nguồn cho canvas. Không dùng display:none vì iOS có thể ngừng phát */
+  #cam { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+  #panel {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 420px); max-height: 90vh; overflow: auto;
+    background: rgba(24,24,28,.94); border-radius: 16px; padding: 18px 18px 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.6); box-sizing: border-box;
+  }
+  #panel.hidden { display: none; }
+  h1 { font-size: 17px; margin: 0 0 12px; }
+  label { display: block; font-size: 12px; color: #aab; margin: 10px 0 4px; }
+  select, button {
+    width: 100%; box-sizing: border-box; font-size: 16px; padding: 11px 12px;
+    border-radius: 10px; border: 1px solid #445; background: #2a2a32; color: #fff;
+  }
+  button.primary { background: #2f7cf6; border-color: #2f7cf6; font-weight: 600; margin-top: 14px; }
+  #info { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #9fd; margin-top: 12px; white-space: pre-wrap; }
+  #err { color: #ff8a8a; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+  #hint { font-size: 12px; color: #889; margin-top: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="view"></canvas>
+
+<div id="panel">
+  <h1>Camera chiếu bảng · bản 1</h1>
+
+  <label for="devSel">Camera</label>
+  <select id="devSel"><option value="">Camera sau (mặc định)</option></select>
+
+  <label for="resSel">Độ phân giải yêu cầu</label>
+  <select id="resSel">
+    <option value="3840x2160">4K (3840×2160) - thử trước</option>
+    <option value="1920x1080" selected>Full HD (1920×1080)</option>
+    <option value="1280x720">HD (1280×720)</option>
+  </select>
+
+  <button class="primary" id="startBtn">Bắt đầu</button>
+  <div id="info"></div>
+  <div id="err"></div>
+  <div id="hint">
+    Sau khi bắt đầu, bảng này sẽ ẩn. <b>Nhấn giữ khoảng 1 giây</b> ở bất kỳ đâu để mở lại.<br>
+    Nên bật khóa xoay màn hình và xoay ngang điện thoại trước khi phản chiếu lên TV.
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== Vùng cần hiển thị (bản 1: cả khung hình). Bản sau sẽ thay hàm này. =====
+  function getRegion(vw, vh) {
+    return { x: 0, y: 0, w: vw, h: vh };
+  }
+
+  const $ = id => document.getElementById(id);
+  const video = $('cam'), canvas = $('view'), ctx = canvas.getContext('2d', { alpha: false });
+  const panel = $('panel'), infoEl = $('info'), errEl = $('err');
+  const devSel = $('devSel'), resSel = $('resSel'), startBtn = $('startBtn');
+
+  let stream = null, track = null, running = false;
+  let frames = 0, fps = 0, lastFpsT = performance.now();
+  let wakeLock = null;
+
+  // ----- Camera -----
+  async function listDevices() {
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const cur = devSel.value;
+      devSel.innerHTML = '<option value="">Camera sau (mặc định)</option>';
+      devs.forEach((d, i) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId;
+        o.textContent = d.label || ('Camera ' + (i + 1));
+        devSel.appendChild(o);
+      });
+      devSel.value = cur;
+    } catch (e) { /* bỏ qua */ }
+  }
+
+  async function startCamera() {
+    errEl.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      errEl.textContent = 'Trình duyệt không hỗ trợ camera, hoặc trang chưa chạy qua HTTPS.';
+      return;
+    }
+    stopCamera();
+    const [w, h] = resSel.value.split('x').map(Number);
+    const v = { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } };
+    if (devSel.value) v.deviceId = { exact: devSel.value };
+    else v.facingMode = { ideal: 'environment' };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    } catch (e) {
+      errEl.textContent = 'Không mở được camera: ' + (e.name || '') + ' ' + (e.message || '');
+      return;
+    }
+    track = stream.getVideoTracks()[0];
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) { errEl.textContent = 'Không phát được video: ' + e.message; return; }
+    await listDevices();
+    running = true;
+    panel.classList.add('hidden');
+    requestWake();
+    loop();
+  }
+
+  function stopCamera() {
+    running = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = track = null;
+  }
+
+  // ----- Vẽ -----
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.round(window.innerWidth * dpr), H = Math.round(window.innerHeight * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  }
+
+  function draw() {
+    resizeCanvas();
+    const cw = canvas.width, ch = canvas.height;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, cw, ch);
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return;
+    const r = getRegion(vw, vh);
+    // vừa khít màn hình (contain), không cắt xén
+    const s = Math.min(cw / r.w, ch / r.h);
+    const dw = r.w * s, dh = r.h * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(video, r.x, r.y, r.w, r.h, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+
+    frames++;
+    const now = performance.now();
+    if (now - lastFpsT >= 1000) {
+      fps = frames * 1000 / (now - lastFpsT);
+      frames = 0; lastFpsT = now;
+      if (!panel.classList.contains('hidden')) updateInfo();
+    }
+  }
+
+  function loop() {
+    if (!running) return;
+    draw();
+    if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(loop);
+    else requestAnimationFrame(loop);
+  }
+
+  function updateInfo() {
+    if (!track) { infoEl.textContent = ''; return; }
+    const s = track.getSettings ? track.getSettings() : {};
+    infoEl.textContent =
+      'Khung hình thực tế: ' + video.videoWidth + '×' + video.videoHeight + '\n' +
+      'Track: ' + (s.width || '?') + '×' + (s.height || '?') + ' @ ' + (s.frameRate ? Math.round(s.frameRate) : '?') + 'fps\n' +
+      'Tốc độ vẽ: ' + fps.toFixed(1) + ' fps\n' +
+      'Focus mode: ' + (s.focusMode || 'không hỗ trợ trên trình duyệt này');
+  }
+
+  // ----- Giữ màn hình sáng -----
+  async function requestWake() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (e) { /* bỏ qua */ }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && running) { requestWake(); video.play().catch(() => {}); }
+  });
+
+  // ----- Nhấn giữ để mở bảng điều khiển -----
+  let pressTimer = null;
+  function pressStart() {
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => { panel.classList.remove('hidden'); updateInfo(); }, 900);
+  }
+  function pressEnd() { clearTimeout(pressTimer); }
+  canvas.addEventListener('touchstart', pressStart, { passive: true });
+  canvas.addEventListener('touchend', pressEnd);
+  canvas.addEventListener('touchmove', pressEnd, { passive: true });
+  canvas.addEventListener('touchcancel', pressEnd);
+  canvas.addEventListener('mousedown', pressStart);
+  canvas.addEventListener('mouseup', pressEnd);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  startBtn.addEventListener('click', startCamera);
+  window.addEventListener('resize', () => { if (running) draw(); });
+  listDevices();
+})();
+</script>
+</body>
+</html>
